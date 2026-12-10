@@ -7,6 +7,7 @@ programmatically and reproducibly by combining `matos` and
 [`rvdat`](https://rvdat.obrien.page).
 
 ``` r
+
 library(matos)
 library(rvdat)
 ```
@@ -18,6 +19,7 @@ we’ll skip to the next section and assume you already have your files
 ready.
 
 ``` r
+
 matos_login()
 #> ! Please log in.
 #> v Login successful!
@@ -28,6 +30,7 @@ the [`rvdat` documentation](https://rvdat.obrien.page) for more
 information on this).
 
 ``` r
+
 vdat_here()
 ```
 
@@ -38,6 +41,7 @@ things like temperature and tilt are logged within the VRL/VDAT files,
 and so will be under the “detections” file type.
 
 ``` r
+
 detection_files <- list_project_files(
   project = "UMCES Chesapeake Backbone, Mid-Bay",
   file_type = "detections"
@@ -70,6 +74,7 @@ head(detection_files)
 I’ll download the first file into a temporary directory.
 
 ``` r
+
 get_project_file(
   url = detection_files$url[1],
   out_dir = tempdir()
@@ -699,6 +704,7 @@ There are quite a few files in there, but for this we’re going to focus
 on the temperature records stored in `TEMP.csv`.
 
 ``` r
+
 list.files(tempdir(), pattern = "fathom-split", full.names = T) |>
   list.files()
 #>  [1] "ATTITUDE.csv"         "BATTERY.csv"         
@@ -718,6 +724,7 @@ bwt_file <- list.files(tempdir(), pattern = "TEMP", full.names = T, recursive = 
 Let’s read in the data.
 
 ``` r
+
 read.csv(bwt_file)
 #> Error in read.table(file = file, header = header, sep = sep, quote = quote, : more columns than column names
 ```
@@ -725,6 +732,7 @@ read.csv(bwt_file)
 An error, oh no! Let’s see what’s causing it.
 
 ``` r
+
 read.csv(bwt_file,
   header = FALSE,
   nrows = 5
@@ -759,6 +767,7 @@ Ah, the data doesn’t really start until the second row. Skip the first
 one and take a look.
 
 ``` r
+
 bwt <- read.csv(
   bwt_file,
   skip = 1
@@ -792,6 +801,7 @@ Great! The data are in. I’m going to clean up the names a little bit and
 convert the time column from a character string to POSIX time.
 
 ``` r
+
 names(bwt) <- gsub("[_\\.]", "", tolower(names(bwt)))
 
 names(bwt)
@@ -826,6 +836,7 @@ head(bwt)
 Now that we have our time series, let’s see what it looks like!
 
 ``` r
+
 plot(ambientdegc ~ devicetimeutc,
   data = bwt,
   type = "l"
@@ -840,6 +851,7 @@ We can pull out other variables in a similar manner. Take, for example,
 receiver tilt, located in `ATTITUDE.csv`.
 
 ``` r
+
 env_import <- function(file) {
   hold <- list.files(
     tempdir(),
@@ -869,6 +881,7 @@ plot(tiltdeg ~ devicetimeutc, data = tilt, type = "l")
 Depth, in `DEPTH.csv`:
 
 ``` r
+
 depth <- env_import("DEPTH")
 
 plot(depthm ~ devicetimeutc, data = depth)
@@ -879,6 +892,7 @@ plot(depthm ~ devicetimeutc, data = depth)
 Battery, in `BATTERY.csv`:
 
 ``` r
+
 battery <- env_import("BATTERY")
 
 plot(batteryvoltagev ~ devicetimeutc, data = battery)
@@ -889,6 +903,7 @@ plot(batteryvoltagev ~ devicetimeutc, data = battery)
 Noise, which is actually in the diagnostic file `DIAG.csv`:
 
 ``` r
+
 diagnostics <- env_import("DIAG")
 
 plot(noisemeanmv ~ devicetimeutc, data = diagnostics)
@@ -898,12 +913,14 @@ plot(noisemeanmv ~ devicetimeutc, data = diagnostics)
 are also in the diagnositc file:
 
 ``` r
+
 plot(ppmdetections ~ devicetimeutc, data = diagnostics)
 ```
 
 ![](figures/rvdat-detections-1.png)
 
 ``` r
+
 plot(ppmpings ~ devicetimeutc, data = diagnostics)
 ```
 
@@ -912,6 +929,7 @@ plot(ppmpings ~ devicetimeutc, data = diagnostics)
 But are really located in `DET.csv`.
 
 ``` r
+
 dets <- env_import("DET")
 
 head(dets[, ])

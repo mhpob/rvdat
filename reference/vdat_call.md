@@ -28,7 +28,7 @@ vdat_call(what = "--help", print = TRUE, pass_error = FALSE, ...)
 - ...:
 
   arguments passed to
-  [`sys::exec_internal`](https://jeroen.r-universe.dev/sys/reference/exec.html).
+  [`sys::exec_internal`](https://rdrr.io/pkg/sys/man/exec.html).
 
 ## Examples
 

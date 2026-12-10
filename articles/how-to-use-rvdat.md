@@ -8,6 +8,7 @@ The most recent changes were made on 2025-07-24.
 ## Getting started
 
 ``` r
+
 library(rvdat)
 ```
 
@@ -17,6 +18,7 @@ of [Fathom
 Connect](https://support.fishtracking.innovasea.com/s/downloads).
 
 ``` r
+
 vdat_here("c:/program files/innovasea/fathom connect/vdat.exe")
 #> ℹ VDAT detected in Wine installation.
 #> Warning: vdat.exe not found at c:/program
@@ -39,6 +41,7 @@ Next, let’s download a sample VRL file from the `glatos` package using
 I’ll be keeping everything in a temporary directory just to keep tidy.
 
 ``` r
+
 td <- file.path(
   tempdir(),
   "vignette"
@@ -70,6 +73,7 @@ To take a quick glimpse of the VDAT file’s metadata, we can use
 information to a data.frame if you’d like to keep it around.
 
 ``` r
+
 inspect_df <- vdat_inspect(
   file.path(td, "VR2AR_546310_20190613_1.vrl")
 )
@@ -94,6 +98,7 @@ Now that we have a VRL to play with and know something about it, let’s
 convert it to a csv. It’s pretty quick with `vdat_to_csv`.
 
 ``` r
+
 vdat_to_csv(
   file.path(td, "VR2AR_546310_20190613_1.vrl"),
   outdir = td
@@ -116,6 +121,7 @@ that exist in the same directory. It’ll just tack on a time stamp to the
 name of the newly-exported file.
 
 ``` r
+
 vdat_to_csv(
   file.path(td, "VR2AR_546310_20190613_1.vrl"),
   outdir = td
@@ -139,6 +145,7 @@ Adding the `time_corrected = TRUE` argument to `vdat_to_csv` corrects
 for clock drift using `vdat`’s internal algorithm:
 
 ``` r
+
 vdat_to_csv(
   file.path(td, "VR2AR_546310_20190613_1.vrl"),
   outdir = td,
@@ -157,6 +164,7 @@ vdat_to_csv(
 A new column is added with time corrected down to the microsecond.
 
 ``` r
+
 corrected <- read.csv(
   list.files(td, pattern = "VR2AR.*\\]\\.csv$", full.names = TRUE)[2],
   header = FALSE
@@ -183,6 +191,7 @@ in a few ways:
 - `vdat_call(c('convert', '--format=csv.fathom.split', 'PATH_TO_FILE'))`.
 
 ``` r
+
 vdat_to_folder(
   file.path(td, "VR2AR_546310_20190613_1.vrl"),
   outdir = td
@@ -212,6 +221,7 @@ different receiver styles and file types. For example, a HR-180 `VDAT`
 file:
 
 ``` r
+
 download.file(
   url = file.path(
     "https://github.com/ocean-tracking-network/glatos/raw/dev/inst/extdata",

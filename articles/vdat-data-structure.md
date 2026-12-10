@@ -1,6 +1,7 @@
 # VDAT data structure
 
 ``` r
+
 library(rvdat)
 ```
 
@@ -114,6 +115,7 @@ vdat_to_csv(file.path(td, "VR2AR_546310_20190613_1.vrl"),
 ```
 
 ``` r
+
 list.files(td, pattern = "VR2AR")
 #> [1] "VR2AR_546310_20190613_1.csv" "VR2AR_546310_20190613_1.vrl"
 ```
@@ -123,6 +125,7 @@ list.files(td, pattern = "VR2AR")
 Now for the fun part: what does the csv look like?
 
 ``` r
+
 exported_csv <- read.csv(
   file.path(td, "VR2AR_546310_20190613_1.csv")
 )
@@ -137,6 +140,7 @@ that process by telling it that the first row does not contain column
 names by using `header = FALSE`.
 
 ``` r
+
 exported_csv <- read.csv(
   file.path(td, "VR2AR_546310_20190613_1.csv"),
   header = FALSE
@@ -193,6 +197,7 @@ You’ll find that it has a few properties:
 #### The first row contains metadata about `vdat.exe`, itself.
 
 ``` r
+
 exported_csv[1, ]
 #>                  V1    V2                                  V3 V4 V5 V6
 #> 1 \357\273\277VEMCO DATA LOG 2.0.0 vdat-11.0.1-20240830-d01c0d-release         
@@ -217,6 +222,7 @@ are pertinent.
     [`rvdat::vdat_version`](https://mhpob.github.io/rvdat/reference/vdat_version.md).
 
 ``` r
+
 vdat_version()
 #> vdat-11.0.1-20240830-d01c0d-release
 ```
@@ -231,6 +237,7 @@ there are a different number of columns for each variable, and thus the
 data was more jagged than `read.csv` expected.
 
 ``` r
+
 exported_csv[2:5, ]
 #>                 V1                V2    V3              V4
 #> 2      RECORD TYPE             FIELD FIELD           FIELD
@@ -267,6 +274,7 @@ things like the initialization time, Map ID, whether an internal
 transmitter is turned on (and its delay), etc..
 
 ``` r
+
 first_data_row <- which(exported_csv$V1 == "DATA_SOURCE_FILE")
 exported_csv[first_data_row:(first_data_row + 6), ]
 #>                  V1                          V2
@@ -322,6 +330,7 @@ depth, tilt, and general diagnostics), as well as one for every logged
 detection.
 
 ``` r
+
 exported_csv[(first_data_row + 7):(first_data_row + 7 + 7), ]
 #>           V1                  V2 V3 V4 V5       V6     V7     V8  V9
 #> 35 DIAG_FAST 2019-06-11 02:45:00          VR2AR-69 546310 17.064 150
@@ -349,6 +358,7 @@ diagnostics on, rows labeled with `DIAG_FAST` will contain the same
 per-minute data as `TEMP`/`DEPTH`/`ATTITUDE`.
 
 ``` r
+
 exported_csv[(exported_csv$V1 == "DIAG"), ][1, ]
 #>      V1                  V2 V3 V4 V5       V6     V7     V8  V9 V10 V11
 #> 95 DIAG 2019-06-11 03:00:00          VR2AR-69 546310 17.744 150  87   0
@@ -358,7 +368,7 @@ exported_csv[(exported_csv$V1 == "DIAG"), ][1, ]
 
 #### Detections are logged to the tenth of a millisecond
 
-That’s $1\text{e-}4$ seconds. Whether that’s accurate or just
+That’s $`1\text{e-}4`$ seconds. Whether that’s accurate or just
 over-precise… I don’t know.
 
 Detections are indicated by a row labeled with `DET`, followed by the
@@ -366,6 +376,7 @@ raw logged time, time-corrected time if applicable, and information
 about the transmitter.
 
 ``` r
+
 exported_csv[(exported_csv$V1 == "DET"), ][1, ]
 #>       V1                       V2 V3 V4 V5       V6     V7 V8  V9
 #> 2566 DET 2019-06-11 13:03:32.0837          VR2AR-69 546310  1 PPM
@@ -382,6 +393,7 @@ internal and downloading-computer clocks, and the download, itself, are
 all reported.
 
 ``` r
+
 tail(exported_csv)
 #>                    V1                  V2 V3 V4 V5       V6     V7
 #> 16748            TEMP 2019-06-13 17:30:00          VR2AR-69 546310

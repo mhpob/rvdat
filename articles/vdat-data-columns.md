@@ -6,6 +6,7 @@ This vignette is a working draft. There will be lots of changes as
 The most recent changes were made on 2024-11-15.
 
 ``` r
+
 library(rvdat)
 ```
 
