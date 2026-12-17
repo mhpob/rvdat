@@ -34,8 +34,9 @@ vdat_call <- function(
   vdat_loc <- vdat_here()
 
   ## Enter Wine mode if needed
+
   if (Sys.getenv("RVDAT_WINE_EXE") != "") {
-    cli::cli_alert_info("Using Wine mode: EXPERIMENTAL!")
+    alert_mode(mode = "wine")
 
     Sys.setenv(WINEDEBUG = "fixme-all")
     on.exit(Sys.unsetenv("WINEDEBUG"))
@@ -62,6 +63,29 @@ vdat_call <- function(
     what <- c(path.expand(vdat_loc), what)
     # Make /usr/bin/wine the command
     vdat_loc <- Sys.getenv("RVDAT_WINE_EXE")
+  } else if (vdat_loc == "docker") {
+    error_docker_install()
+    error_docker_start()
+    alert_mode("docker")
+    # get sh path
+
+    vdat_path <- vdat_path()
+
+    vdat_exists <- vdat_exists(vdat_path)
+
+    if (isFALSE(vdat_exists)) {
+      cli::cli_abort(
+        "{.file vdat.exe} doesn't exist at {.file {file.path(vdat_path, 'vdat.exe')}}. Please run {.code extract_vdat()}."
+      )
+    }
+    # ---- path to shell file -----
+    vdat_loc <- vdat_sh_path()
+
+    file_access <- file.access(vdat_loc, mode = 1)
+
+    if (!(file_access %in% 0)) {
+      sys::exec_internal("chmod", c("+x", vdat_loc))
+    }
   }
 
   shell_out <- sys::exec_internal(

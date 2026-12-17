@@ -1,12 +1,4 @@
 #' Write the location of `vdat.exe` to the environmental variables.
-#'
-#' @param here location of `vdat.exe`, either a full path name or relative
-#'    to the current working directory. Defaults to the value of the "VDAT_EXE"
-#'    environment variable
-#' @param wine location of `wine.exe`, either a full path name or relative
-#'    to the current working directory. Defaults to the value of the "VDAT_EXE"
-#'    environment variable. Only used on Linux or Mac operating systems.
-#'
 #' @export
 #' @examplesIf all(skip_example_on_ci(), skip_example_on_runiverse())
 #'
@@ -15,66 +7,12 @@
 #'
 #' # Provide an explicit location:
 #' vdat_here("c:/program files/innovasea/fathom connect/vdat.exe")
-vdat_here <- function(
-  here = Sys.getenv("RVDAT_EXE"),
-  wine = Sys.getenv("RVDAT_WINE_EXE")
-) {
-  if (dir.exists(here)) {
-    cli::cli_abort(
-      c("x" = "Please include the file name in the path.")
-    )
+vdat_here <- function() {
+  if (identical(Sys.getenv("RVDAT_MODE"), "docker")) {
+    return("docker")
   }
-
-  current_os <- Sys.info()["sysname"]
-
-  # Check for Wine installation on non-Windows OSes
-  if (current_os != "Windows") {
-    if (file.exists(wine)) {
-      Sys.setenv(RVDAT_WINE_EXE = wine)
-    } else {
-      find_wine()
-    }
+  if (!nzchar(Sys.getenv("RVDAT_EXE"))) {
+    return(set_vdat(silent = TRUE))
   }
-
-  if (file.exists(here)) {
-    Sys.setenv(RVDAT_EXE = here)
-  } else {
-    if (current_os == "Windows") {
-      standard_location <- "C:/Program Files/Innovasea/Fathom Connect/vdat.exe"
-    } else if (current_os %in% c("Darwin", "Linux")) {
-      standard_location <-
-        "~/.wine/drive_c/Program Files/Innovasea/Fathom Connect/vdat.exe"
-
-      ## These no longer exist, but keeping them around in case Innovasea
-      ##  provides Linux/Mac versions
-      # Linux
-      # "/usr/local/Innovasea/Fathom Connect/vdat"
-      # Mac
-      # "~/Applications/Innovasea/Fathom Connect/vdat"
-    } else {
-      cli::cli_abort(
-        c("x" = "Unable to identify operating system.")
-      )
-    }
-
-    if (file.exists(standard_location)) {
-      Sys.setenv(RVDAT_EXE = standard_location)
-
-      if (current_os %in% c("Linux", "Darwin")) {
-        cli::cli_alert_info("VDAT detected in Wine installation.")
-      }
-    } else {
-      cli::cli_abort(
-        c("x" = "Unable to find vdat, please provide an explicit location.")
-      )
-    }
-  }
-
-  vdat_env <- Sys.getenv("RVDAT_EXE")
-
-  if (here != vdat_env && here != "") {
-    cli::cli_warn("vdat.exe not found at {here}, but at {vdat_env}.")
-  }
-
-  vdat_env
+  Sys.getenv("RVDAT_EXE")
 }

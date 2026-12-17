@@ -10,21 +10,19 @@
 #'  Defaults to TRUE.
 #' @param wine_prefix Currently unused. Eventually will allow installation into a
 #'   custom Wine prefix.
+#' @param docker a logical value that determines where to download and unzip
+#'   fathom connect. Default is `FALSE`. If `TRUE` it will download and unzip the installer
+#'   in the root directory of the package i.e., `normalizePath(find.package("rvdat"))`. `
 #'
 #' @export
 download_fathom <- function(
   outdir = getwd(),
   timeout = 30,
   extract_vdat = TRUE,
-  wine_prefix = NULL
+  wine_prefix = NULL,
+  docker = FALSE
 ) {
-  if (!requireNamespace("chromote", quietly = TRUE)) {
-    cli::cli_abort(
-      "The {.href [{.pkg chromote} package](https://rstudio.github.io/chromote)}
-      must be installed to use this function.",
-      wrap = TRUE
-    )
-  }
+  error_package(pkg = "chromote", site = "https://rstudio.github.io/chromote")
 
   cli::cli_alert_warning(
     c(
@@ -36,7 +34,32 @@ download_fathom <- function(
 
   base_url <- "https://support.fishtracking.innovasea.com/s/downloads"
   dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
-  outdir <- normalizePath(outdir, mustWork = TRUE)
+
+  # instead of creating temp director and saving it as an option here we
+  # can use the base tools functions to cache the location
+  if (isTRUE(docker)) {
+    # rm_fathom_connect()
+    outdir <- tools::R_user_dir("rvdat", "cache")
+    # outdir <- tempfile("rvdat_fathom_")
+    dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
+    outdir <- normalizePath(outdir)
+    options(rvdat.fathom_dir = outdir)
+
+    installer <- Sys.glob(file.path(outdir, "Install-Fathom-Connect-*"))
+
+    if (length(installer) > 0) {
+      if (!isTRUE(update_fathom(docker = TRUE, silent = FALSE))) {
+        cli::cli_alert_success(
+          "Fathom Connect already exists at {.path {installer}} and does not need to be download. You can proceed to using {.code extract_vdat()}"
+        )
+        return(invisible(installer))
+      }
+
+      unlink(installer) # outdated, remove before downloading the new one
+    }
+  } else {
+    outdir <- normalizePath(outdir, mustWork = TRUE)
+  }
 
   session <- chromote::ChromoteSession$new()
   on.exit(session$close(), add = TRUE)
@@ -154,10 +177,11 @@ download_fathom <- function(
   }
 
   cli::cli_alert("Extracting installer from `.zip` file...")
-  msi_files <- utils::unzip(file.path(outdir, saved), list = TRUE)
-  utils::unzip(saved, exdir = outdir)
-  file.remove(saved)
 
+  zip_path <- file.path(outdir, saved)
+  msi_files <- utils::unzip(zip_path, list = TRUE)
+  utils::unzip(zip_path, exdir = outdir)
+  file.remove(zip_path)
   out_path <- normalizePath(file.path(outdir, msi_files$Name))
   cli::cli_alert("Installer extracted to {.path {out_path}}.")
 
@@ -177,9 +201,8 @@ download_fathom <- function(
         )
       )
     } else {
-      find_wine()
-      cli::cli_alert_info("Using Wine mode: EXPERIMENTAL!")
-
+      # find_wine()
+      alert_mode("wine")
       Sys.setenv(
         WINEDEBUG = "-all",
         WINEPREFIX = file.path(temp_dir, "wine"),

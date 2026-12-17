@@ -2,19 +2,50 @@
 % Please edit documentation in R/utils.R
 \name{error_functions}
 \alias{error_functions}
-\alias{error_generic_call}
+\alias{error_args}
+\alias{error_docker_install}
+\alias{error_docker_start}
 \alias{error_file_location}
+\alias{error_generic_call}
+\alias{error_path}
+\alias{error_package}
 \alias{error_too_many_files}
+\alias{error_vdat_cmd}
+\alias{error_vdat_sub_cmd}
 \title{Error functions}
 \usage{
-error_generic_call(what, error)
+error_args(x, valid_args)
+
+error_docker_install()
+
+error_docker_start()
 
 error_file_location(vdata_file, error)
 
+error_generic_call(what, error)
+
+error_path(path)
+
+error_package(pkg, site)
+
 error_too_many_files(output_format)
+
+error_vdat_cmd(x)
+
+error_vdat_sub_cmd(x)
 }
 \arguments{
+\item{x}{argument}
+
+\item{valid_args}{vector of valid arguments}
+
 \item{error}{Character. Error from exec_internal(), passed through \code{rawToChar}}
+
+\item{path}{a \code{character} string that is a file/folder path.}
+
+\item{pkg}{a \code{character} string that is a package name.}
+
+\item{site}{a \code{character} string that the website to the package}
 }
 \description{
 Error functions
